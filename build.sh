@@ -19,7 +19,8 @@ case "${1:-}" in
   test)
     mkdir -p out/test
     "$JAVAC" --release 21 -nowarn -encoding UTF-8 -cp "out/classes" -d out/test test/seunggabi/windowtabs/*.java
-    "$JAVA" -cp "out/classes;out/test" seunggabi.windowtabs.LabelTest ;;
+    "$JAVA" -cp "out/classes;out/test" seunggabi.windowtabs.LabelTest
+    "$JAVA" -cp "out/classes;out/test" seunggabi.windowtabs.SyncCheck ;; # opens two windows for a few seconds
   demo)
     mkdir -p out/test
     "$JAVAC" --release 21 -nowarn -encoding UTF-8 -cp "out/classes" -d out/test test/seunggabi/windowtabs/*.java
