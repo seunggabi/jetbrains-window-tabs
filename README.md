@@ -18,7 +18,7 @@ Requested in [IJPL-43733](https://youtrack.jetbrains.com/issue/IJPL-43733) ("Pro
 
 ## Install
 
-[JetBrains Marketplace](https://plugins.jetbrains.com/search?search=Project%20Window%20Tabs) (after review), or download the jar from [Releases](https://github.com/seunggabi/jetbrains-window-tabs/releases/latest) and use *Settings → Plugins → ⚙ → Install Plugin from Disk*. IDE 2025.3 or later.
+[JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37117-project-window-tabs) (public after JetBrains review), or download the jar from [Releases](https://github.com/seunggabi/jetbrains-window-tabs/releases/latest) and use *Settings → Plugins → ⚙ → Install Plugin from Disk*. IDE 2025.3 or later.
 
 ## Build
 
