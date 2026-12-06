@@ -25,6 +25,7 @@ public final class SyncCheck {
 
     on(() -> a.setExtendedState(Frame.MAXIMIZED_BOTH));
     expect("maximize follows", () -> b.getExtendedState() == Frame.MAXIMIZED_BOTH);
+    expect("maximized leader stays in front", a::isActive);
     on(() -> a.setExtendedState(Frame.NORMAL));
     expect("restore follows", () -> b.getExtendedState() == Frame.NORMAL);
 

@@ -60,8 +60,8 @@ final class Sync {
       pending.put(f, s);
       f.setExtendedState(s);
     }
-    // the window the user restored stays in front of the ones restored with it
-    if (fromTaskbar) SwingUtilities.invokeLater(src::toFront);
+    // Windows activates a window it maximizes or restores, so the one the user handled is put back in front
+    if ((s & Frame.ICONIFIED) == 0) SwingUtilities.invokeLater(src::toFront);
   }
 
   /** Puts a window at the place, size and state of another (minimized is not copied). */
