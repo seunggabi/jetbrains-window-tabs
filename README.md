@@ -3,6 +3,8 @@
 Project windows as tabs in JetBrains IDEs on **Windows and Linux**, like merged project window tabs on macOS.
 Requested in [IJPL-43733](https://youtrack.jetbrains.com/issue/IJPL-43733) ("Projects as tabs" in Linux and Windows).
 
+![Switching projects from the tab strip](docs/demo.gif)
+
 - Every project window sits at the same place and size. Move, resize, maximize or minimize one and the others follow, so they behave like one window.
 - A tab strip in the main toolbar lists the open projects, like `1 agent-kakao` `2 shop-api`. Click a tab to bring that project to the front in place.
 - Tabs are ordered by name with release branches last. With [Agent Tabs](https://plugins.jetbrains.com/plugin/37068-agent-tabs) installed they also show the branch and its agent state (⏳ working, ❓ waiting for you, ✓ done), like `1 agent-kakao ✓ main`.
