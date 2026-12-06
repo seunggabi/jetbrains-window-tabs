@@ -1,13 +1,23 @@
-<idea-plugin>
+<idea-plugin require-restart="true">
   <id>seunggabi.window-tabs</id>
   <name>Window Tabs</name>
-  <version>0.0.1</version>
-  <vendor url="https://github.com/seunggabi">seunggabi</vendor>
+  <version>0.1.0</version>
+  <vendor url="https://github.com/seunggabi/jetbrains-window-tabs">seunggabi</vendor>
   <idea-version since-build="253"/>
   <description><![CDATA[
-    Prototype. Windows and Linux: project windows are stacked at the same place and size, and a tab strip in the main
-    toolbar switches between them, like merged project window tabs on macOS.
+    Project windows as tabs on Windows and Linux, like merged window tabs on macOS
+    (<a href="https://youtrack.jetbrains.com/issue/IJPL-43733">IJPL-43733</a>).
+    <ul>
+      <li>Every project window sits at the same place and size. Move, resize, maximize or minimize one, and the others follow.</li>
+      <li>A tab strip in the main toolbar lists the open projects; click a tab to bring that project to the front in place.</li>
+      <li>Tabs are ordered by name, release branches last. With
+          <a href="https://plugins.jetbrains.com/plugin/37068-agent-tabs">Agent Tabs</a> they also show the branch and its agent state (⏳ ❓ ✓).</li>
+      <li>Window → Stack Project Windows turns the stacking off; the tab strip keeps working.</li>
+      <li>Does nothing on macOS, which has real window tabs (Window → Merge All Project Windows).</li>
+    </ul>
+    Each project is still its own window, so the taskbar shows one entry per project.
   ]]></description>
+  <change-notes><![CDATA[0.1.0 — first release: stacked project windows that move, resize, maximize and minimize together; toolbar tab strip; Window → Stack Project Windows switch.]]></change-notes>
   <depends>com.intellij.modules.platform</depends>
   <extensions defaultExtensionNs="com.intellij">
     <postStartupActivity implementation="seunggabi.windowtabs.Join"/>
@@ -15,6 +25,10 @@
   <actions>
     <action id="WindowTabs.Strip" class="seunggabi.windowtabs.TabStrip" text="Project Window Tabs">
       <add-to-group group-id="MainToolbarLeft" anchor="last"/>
+    </action>
+    <action id="WindowTabs.Stack" class="seunggabi.windowtabs.Toggle" text="Stack Project Windows"
+            description="Keep every project window at the same place and size, like tabs">
+      <add-to-group group-id="WindowMenu" anchor="first"/>
     </action>
   </actions>
 </idea-plugin>

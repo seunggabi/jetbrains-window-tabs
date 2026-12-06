@@ -1,0 +1,50 @@
+name: release
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      # build.sh compiles against an IDE's lib/*, so 253 (since-build) is fetched and cached
+      - uses: actions/cache@v6
+        id: ide
+        with:
+          path: ~/ide
+          key: idea-2025.3
+      - name: Download IDE
+        if: steps.ide.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/ide
+          curl -fsSL https://download.jetbrains.com/idea/idea-2025.3.tar.gz | tar -xz -C ~/ide --strip-components=1
+      - name: Build and test the label parser
+        run: |
+          export JAVAC="$JAVA_HOME/bin/javac"
+          ./build.sh
+          javac --release 21 -nowarn -encoding UTF-8 -cp out/classes -d out/test test/seunggabi/windowtabs/LabelTest.java
+          java -cp out/classes:out/test seunggabi.windowtabs.LabelTest
+      - name: Tag and release when the version is new
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' resources/META-INF/plugin.xml)
+          gh release view "v$v" >/dev/null 2>&1 && { echo "v$v already released"; exit 0; }
+          export JAVAC="$JAVA_HOME/bin/javac"
+          ./build.sh release
+          echo "new=$v" >> "$GITHUB_ENV"
+      # runs once repo variable MARKETPLACE_PLUGIN_ID and secret JETBRAINS_MARKETPLACE_TOKEN are set
+      - name: Publish to JetBrains Marketplace
+        if: env.new != '' && vars.MARKETPLACE_PLUGIN_ID != ''
+        env:
+          TOKEN: ${{ secrets.JETBRAINS_MARKETPLACE_TOKEN }}
+          PLUGIN_ID: ${{ vars.MARKETPLACE_PLUGIN_ID }}
+        run: |
+          curl -fsS -H "Authorization: Bearer $TOKEN" -F "pluginId=$PLUGIN_ID" -F "file=@dist/window-tabs-$new.jar" \
+            https://plugins.jetbrains.com/plugin/uploadPlugin

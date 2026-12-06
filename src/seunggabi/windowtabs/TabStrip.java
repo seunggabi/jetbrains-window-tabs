@@ -32,7 +32,7 @@ public final class TabStrip extends AnAction implements CustomComponentAction, D
   }
 
   @Override public void update(AnActionEvent e) {
-    e.getPresentation().setEnabledAndVisible(!SystemInfo.isMac);
+    e.getPresentation().setEnabledAndVisible(!SystemInfo.isMac && e.isFromActionToolbar());
   }
 
   @Override public void actionPerformed(AnActionEvent e) {}

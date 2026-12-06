@@ -21,6 +21,9 @@ final class Sync {
   /** States this class asked a window for; the window's own event for it is then ignored. */
   private static final Map<Frame, Integer> pending = new HashMap<>();
 
+  /** Off: windows keep their own place and size (the tab strip still switches). Set from {@link Toggle}. */
+  static volatile boolean on = true;
+
   private Sync() {}
 
   /** Listens to the window; frames() gives every window of the stack (including this one). */
@@ -38,10 +41,10 @@ final class Sync {
 
   // Bounds: only from the active, normal (not maximized or minimized) window, to the other normal windows
   static void follow(JFrame src, Collection<JFrame> frames) {
-    if (!src.isActive() || !src.isShowing() || src.getExtendedState() != Frame.NORMAL) return;
+    if (!on || !src.isActive() || !src.isShowing() || src.getExtendedState() != Frame.NORMAL) return;
     Rectangle b = src.getBounds();
     for (JFrame f : frames) {
-      if (f != src && f.isDisplayable() && f.getExtendedState() == Frame.NORMAL && !b.equals(f.getBounds())) f.setBounds(b);
+      if (f != src && f.isShowing() && f.getExtendedState() == Frame.NORMAL && !b.equals(f.getBounds())) f.setBounds(b);
     }
   }
 
@@ -50,6 +53,7 @@ final class Sync {
   static void state(WindowEvent e, Collection<JFrame> frames) {
     JFrame src = (JFrame) e.getWindow();
     int s = e.getNewState();
+    if (!on) return;
     Integer asked = pending.remove(src);
     if (asked != null && asked == s) return;
     boolean fromTaskbar = (e.getOldState() & Frame.ICONIFIED) != 0 && (s & Frame.ICONIFIED) == 0;
@@ -66,13 +70,20 @@ final class Sync {
 
   /** Puts a window at the place, size and state of another (minimized is not copied). */
   static void copy(JFrame from, JFrame to) {
+    if (!on) return;
     int s = from.getExtendedState() & ~Frame.ICONIFIED;
-    if (to.getExtendedState() != Frame.NORMAL) {
-      pending.put(to, Frame.NORMAL);
-      to.setExtendedState(Frame.NORMAL);
+    int t = to.getExtendedState();
+    if (t == s) { // already alike (say both maximized): no state change, so no flicker
+      if (s == Frame.NORMAL && !to.getBounds().equals(from.getBounds())) to.setBounds(from.getBounds());
+      return;
     }
-    to.setBounds(from.getBounds());
-    if (s != Frame.NORMAL) {
+    // one state change only, so one pending entry: Windows sends one event per change
+    if (s == Frame.NORMAL) {
+      pending.put(to, s);
+      to.setExtendedState(s);
+      to.setBounds(from.getBounds());
+    } else {
+      if (t == Frame.NORMAL) to.setBounds(from.getBounds());
       pending.put(to, s);
       to.setExtendedState(s);
     }
