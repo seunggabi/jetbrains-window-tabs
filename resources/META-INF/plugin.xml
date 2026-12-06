@@ -1,0 +1,20 @@
+<idea-plugin>
+  <id>seunggabi.window-tabs</id>
+  <name>Window Tabs</name>
+  <version>0.0.1</version>
+  <vendor url="https://github.com/seunggabi">seunggabi</vendor>
+  <idea-version since-build="253"/>
+  <description><![CDATA[
+    Prototype. Windows and Linux: project windows are stacked at the same place and size, and a tab strip in the main
+    toolbar switches between them, like merged project window tabs on macOS.
+  ]]></description>
+  <depends>com.intellij.modules.platform</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <postStartupActivity implementation="seunggabi.windowtabs.Join"/>
+  </extensions>
+  <actions>
+    <action id="WindowTabs.Strip" class="seunggabi.windowtabs.TabStrip" text="Project Window Tabs">
+      <add-to-group group-id="MainToolbarLeft" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>
