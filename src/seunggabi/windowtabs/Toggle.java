@@ -21,6 +21,7 @@ public final class Toggle extends DumbAwareToggleAction {
   @Override public void setSelected(AnActionEvent e, boolean state) {
     Sync.on = state;
     PropertiesComponent.getInstance().setValue(KEY, state, true);
+    if (state) Stack.restack(); // windows moved while it was off: line them up again behind the current one
   }
 
   @Override public void update(AnActionEvent e) {

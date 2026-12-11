@@ -1,7 +1,7 @@
 <idea-plugin require-restart="true">
   <id>seunggabi.window-tabs</id>
   <name>Project Window Tabs</name>
-  <version>0.1.1</version>
+  <version>0.1.2</version>
   <vendor url="https://github.com/seunggabi/jetbrains-window-tabs">seunggabi</vendor>
   <idea-version since-build="253"/>
   <description><![CDATA[
@@ -17,7 +17,7 @@
     </ul>
     Each project is still its own window, so the taskbar shows one entry per project.
   ]]></description>
-  <change-notes><![CDATA[0.1.1 — renamed to Project Window Tabs for the Marketplace.<br>0.1.0 — first release: stacked project windows that move, resize, maximize and minimize together; toolbar tab strip; Window → Stack Project Windows switch.]]></change-notes>
+  <change-notes><![CDATA[0.1.2 — a project window that was not ready when the project opened now joins the stack; turning Stack Project Windows back on lines the windows up again.<br>0.1.1 — renamed to Project Window Tabs for the Marketplace.<br>0.1.0 — first release: stacked project windows that move, resize, maximize and minimize together; toolbar tab strip; Window → Stack Project Windows switch.]]></change-notes>
   <depends>com.intellij.modules.platform</depends>
   <extensions defaultExtensionNs="com.intellij">
     <postStartupActivity implementation="seunggabi.windowtabs.Join"/>

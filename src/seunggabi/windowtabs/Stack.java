@@ -5,6 +5,7 @@ import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
 
 import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.nio.file.Files;
@@ -67,6 +68,16 @@ final class Stack {
     if (from != null && from != target) Sync.copy(from, target);
     ProjectUtil.focusProjectWindow(p, true);
     target.toFront();
+  }
+
+  /** Puts every other window at the place, size and state of the current one, which stays in front. */
+  static void restack() {
+    JFrame lead = leader();
+    if (lead == null) return;
+    for (JFrame f : frames.keySet()) {
+      if (f != lead && f.isDisplayable()) Sync.copy(lead, f);
+    }
+    SwingUtilities.invokeLater(lead::toFront);
   }
 
   private static JFrame leader() {
