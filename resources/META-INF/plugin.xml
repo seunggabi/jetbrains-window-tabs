@@ -1,7 +1,7 @@
 <idea-plugin require-restart="true">
   <id>seunggabi.window-tabs</id>
   <name>Project Window Tabs</name>
-  <version>0.1.2</version>
+  <version>0.2.0</version>
   <vendor url="https://github.com/seunggabi/jetbrains-window-tabs">seunggabi</vendor>
   <idea-version since-build="253"/>
   <description><![CDATA[
@@ -12,12 +12,14 @@
       <li>A tab strip in the main toolbar lists the open projects; click a tab to bring that project to the front in place.</li>
       <li>Tabs are ordered by name, release branches last. With
           <a href="https://plugins.jetbrains.com/plugin/37068-agent-tabs">Agent Tabs</a> they also show the branch and its agent state (⏳ ❓ ✓).</li>
+      <li>The macOS tab commands in the Window menu: Show Next / Previous Project Tab (Ctrl+Alt+Shift+] / [),
+          Move Tab to New Window, Merge All Project Windows. Middle-click a tab to close that project; right-click for more.</li>
       <li>Window → Stack Project Windows turns the stacking off; the tab strip keeps working.</li>
       <li>Does nothing on macOS, which has real window tabs (Window → Merge All Project Windows).</li>
     </ul>
     Each project is still its own window, so the taskbar shows one entry per project.
   ]]></description>
-  <change-notes><![CDATA[0.1.2 — a project window that was not ready when the project opened now joins the stack; turning Stack Project Windows back on lines the windows up again.<br>0.1.1 — renamed to Project Window Tabs for the Marketplace.<br>0.1.0 — first release: stacked project windows that move, resize, maximize and minimize together; toolbar tab strip; Window → Stack Project Windows switch.]]></change-notes>
+  <change-notes><![CDATA[0.2.0 — macOS tab commands: Show Next / Previous Project Tab, Move Tab to New Window, Merge All Project Windows; middle-click or right-click a tab to close it.<br>0.1.2 — a project window that was not ready when the project opened now joins the stack; turning Stack Project Windows back on lines the windows up again.<br>0.1.1 — renamed to Project Window Tabs for the Marketplace.<br>0.1.0 — first release: stacked project windows that move, resize, maximize and minimize together; toolbar tab strip; Window → Stack Project Windows switch.]]></change-notes>
   <depends>com.intellij.modules.platform</depends>
   <extensions defaultExtensionNs="com.intellij">
     <postStartupActivity implementation="seunggabi.windowtabs.Join"/>
@@ -30,5 +32,20 @@
             description="Keep every project window at the same place and size, like tabs">
       <add-to-group group-id="WindowMenu" anchor="first"/>
     </action>
+    <group id="WindowTabs.Menu">
+      <add-to-group group-id="WindowMenu" anchor="after" relative-to-action="WindowTabs.Stack"/>
+      <separator/>
+      <action id="WindowTabs.Next" class="seunggabi.windowtabs.TabActions$Next" text="Show Next Project Tab">
+        <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift CLOSE_BRACKET"/>
+      </action>
+      <action id="WindowTabs.Previous" class="seunggabi.windowtabs.TabActions$Previous" text="Show Previous Project Tab">
+        <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift OPEN_BRACKET"/>
+      </action>
+      <action id="WindowTabs.MoveToNewWindow" class="seunggabi.windowtabs.TabActions$MoveToNewWindow" text="Move Tab to New Window"
+              description="Take this project window out of the stack, so it keeps its own place and size"/>
+      <action id="WindowTabs.MergeAll" class="seunggabi.windowtabs.TabActions$MergeAll" text="Merge All Project Windows"
+              description="Put every project window back into the stack"/>
+      <separator/>
+    </group>
   </actions>
 </idea-plugin>

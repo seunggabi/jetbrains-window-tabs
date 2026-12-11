@@ -41,6 +41,16 @@ public final class SyncCheck {
     Thread.sleep(500);
     expect("background move ignored", () -> a.getBounds().equals(before));
 
+    // Move Tab to New Window: a window out of the stack moves on its own and leads nothing
+    on(() -> frames.remove(a));
+    activate(a);
+    Rectangle bBefore = b.getBounds();
+    on(() -> a.setLocation(120, 90));
+    on(() -> a.setExtendedState(Frame.MAXIMIZED_BOTH));
+    Thread.sleep(500);
+    expect("moved-out window leads nothing", () -> b.getBounds().equals(bBefore) && b.getExtendedState() == Frame.NORMAL);
+    on(() -> frames.add(0, a));
+
     System.out.println("SyncCheck OK");
     System.exit(0);
   }

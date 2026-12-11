@@ -13,7 +13,9 @@ import com.intellij.util.ui.JBUI;
 
 import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import java.awt.Cursor;
@@ -67,7 +69,8 @@ public final class TabStrip extends AnAction implements CustomComponentAction, D
 
     void refresh() {
       Window own = SwingUtilities.getWindowAncestor(this);
-      List<Map.Entry<JFrame, Project>> tabs = Stack.tabs();
+      // a window moved out of the stack is a window of its own: no tabs
+      List<Map.Entry<JFrame, Project>> tabs = own instanceof JFrame f && Stack.isDetached(f) ? List.of() : Stack.tabs();
       List<String> next = new ArrayList<>();
       for (Map.Entry<JFrame, Project> t : tabs) {
         next.add((t.getKey() == own ? "*" : "") + Label.of(t.getValue().getName(), t.getKey().getTitle()));
@@ -92,12 +95,32 @@ public final class TabStrip extends AnAction implements CustomComponentAction, D
       } else {
         l.setForeground(JBUI.CurrentTheme.Label.disabledForeground());
         l.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        l.addMouseListener(new MouseAdapter() {
-          @Override public void mouseClicked(MouseEvent e) {
-            if (SwingUtilities.isLeftMouseButton(e)) Stack.show(target, own instanceof JFrame f ? f : null);
-          }
-        });
       }
+      l.addMouseListener(new MouseAdapter() {
+        @Override public void mouseClicked(MouseEvent e) {
+          if (SwingUtilities.isLeftMouseButton(e) && !current) Stack.show(target, own instanceof JFrame f ? f : null);
+        }
+
+        @Override public void mousePressed(MouseEvent e) { popup(e); }
+
+        @Override public void mouseReleased(MouseEvent e) {
+          popup(e);
+          // on release rather than click, so a middle-click that moves a pixel still closes
+          if (SwingUtilities.isMiddleMouseButton(e) && l.contains(e.getPoint())) Stack.close(target);
+        }
+
+        private void popup(MouseEvent e) {
+          if (!e.isPopupTrigger()) return;
+          JPopupMenu m = new JPopupMenu();
+          JMenuItem out = new JMenuItem("Move Tab to New Window");
+          out.addActionListener(a -> Stack.detach(target));
+          JMenuItem close = new JMenuItem("Close Tab");
+          close.addActionListener(a -> Stack.close(target));
+          m.add(out);
+          m.add(close);
+          m.show(e.getComponent(), e.getX(), e.getY());
+        }
+      });
       return l;
     }
   }

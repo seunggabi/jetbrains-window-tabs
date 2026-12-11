@@ -41,7 +41,7 @@ final class Sync {
 
   // Bounds: only from the active, normal (not maximized or minimized) window, to the other normal windows
   static void follow(JFrame src, Collection<JFrame> frames) {
-    if (!on || !src.isActive() || !src.isShowing() || src.getExtendedState() != Frame.NORMAL) return;
+    if (!on || !frames.contains(src) || !src.isActive() || !src.isShowing() || src.getExtendedState() != Frame.NORMAL) return;
     Rectangle b = src.getBounds();
     for (JFrame f : frames) {
       if (f != src && f.isShowing() && f.getExtendedState() == Frame.NORMAL && !b.equals(f.getBounds())) f.setBounds(b);
@@ -53,8 +53,8 @@ final class Sync {
   static void state(WindowEvent e, Collection<JFrame> frames) {
     JFrame src = (JFrame) e.getWindow();
     int s = e.getNewState();
-    if (!on) return;
     Integer asked = pending.remove(src);
+    if (!on || !frames.contains(src)) return; // a window moved out of the stack leads nothing
     if (asked != null && asked == s) return;
     boolean fromTaskbar = (e.getOldState() & Frame.ICONIFIED) != 0 && (s & Frame.ICONIFIED) == 0;
     if (!src.isActive() && !fromTaskbar) return;
